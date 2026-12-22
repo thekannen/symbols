@@ -1,5 +1,7 @@
 # Symbols
 
+[![Listed on Cartouche](https://raw.githubusercontent.com/thekannen/cartouche-mods/main/badge.svg)](https://github.com/thekannen/cartouche-mods)
+
 Keeps trees and mountains on land while you paint them, so you can sweep the
 brush along a coast without planting a forest in the sea. A mod for
 Wonderdraft, loaded by [Cartouche](https://github.com/thekannen/cartouche), a
@@ -7,6 +9,10 @@ free mod manager.
 
 Symbols is free and unofficial. It is not made, sponsored or endorsed by the
 makers of Wonderdraft.
+
+![The same tree strokes along a coast, twice. On the left, trees stand in the sea. On the right, the forest ends at the shoreline.](docs/images/coast.png)
+
+The same brush strokes with the mod's switch off (left) and on (right).
 
 ## Install
 
@@ -36,6 +42,8 @@ Good to know:
   Symbols already on the map, moved ones, generated ones and ones another mod
   adds stay as they are.
 - Maps need nothing from this mod: they open the same without it.
+
+Help and more detail: [Symbols docs](https://knownframe.com/symbols/docs/).
 
 ## What it touches
 

@@ -54,6 +54,80 @@ func test_line_and_box(t):
 	t.eq(_covers(_paths([[Vector2(5, 5)]]), BOX), false, "a single point")
 
 
+func test_margin(t):
+	# The path is 2 wide, so with a margin of 7 it reaches 8.
+	for item in [
+			[[Vector2(-50, 17.5), Vector2(50, 17.5)], true, "beside an edge"],
+			[[Vector2(-50, 18.5), Vector2(50, 18.5)], false, "past the margin"],
+			[[Vector2(-50, -7.5), Vector2(50, -7.5)], true, "on the other side"],
+			[[Vector2(-30, 5), Vector2(-7.5, 5)], true, "past its end"],
+			[[Vector2(-30, 5), Vector2(-8.5, 5)], false, "further from its end"],
+			[[Vector2(-7.5, 5), Vector2(-30, 5)], true, "past its start"],
+			[[Vector2(-8.5, 5), Vector2(-30, 5)], false, "further from its start"],
+			[[Vector2(10, 21), Vector2(21, 10)], true, "slanting by a corner, 7.8 away"],
+			[[Vector2(10, 22), Vector2(22, 10)], false, "8.5 away, though within 8 each way"],
+			[[Vector2(15, 15), Vector2(30, 30)], true, "its end near a corner, 7.1 away"],
+			[[Vector2(16, 16), Vector2(30, 30)], false, "8.5 away"]]:
+		var o = OffPaths.new()
+		o.refresh(_paths([item[0]]))
+		o.margin = 7.0
+		t.eq(o.covers(BOX, Transform2D()), item[1], item[2])
+		o.margin = 0.0
+		t.eq(o.covers(BOX, Transform2D()), false, item[2] + ", no margin")
+	# The same at every corner and from both ends.
+	for turn in range(4):
+		var turned = Transform2D(PI / 2 * turn, Vector2())
+		for item in [
+				[Vector2(5, 16), Vector2(16, 5), true, "slanting, 7.8 away"],
+				[Vector2(5, 17), Vector2(17, 5), false, "slanting, 8.5 away"],
+				[Vector2(10, 10), Vector2(25, 25), true, "an end, 7.1 away"],
+				[Vector2(11, 11), Vector2(25, 25), false, "an end, 8.5 away"]]:
+			for ends in [[item[0], item[1]], [item[1], item[0]]]:
+				var o = OffPaths.new()
+				o.refresh(_paths([[turned.xform(ends[0]), turned.xform(ends[1])]]))
+				o.margin = 7.0
+				t.eq(o.covers(Rect2(-5, -5, 10, 10), Transform2D()), item[2], "corner %d: %s" % [turn, item[3]])
+	# In map pixels, whatever the symbol's size and turn.
+	var o = OffPaths.new()
+	o.refresh(_paths([[Vector2(-50, 0), Vector2(50, 0)]]))
+	o.margin = 7.0
+	for size in [0.25, 1.0, 3.0]:
+		var spot = Transform2D(PI / 2, Vector2()).scaled(Vector2(size, size))
+		spot.origin = Vector2(0, 7.5)
+		t.eq(o.covers(BOX, spot), true, "size %s, near" % size)
+		spot.origin = Vector2(0, 8.5)
+		t.eq(o.covers(BOX, spot), false, "size %s, clear" % size)
+
+
+func test_margin_in_strokes(t):
+	var main = Main.new()
+	var c = main._canvas()
+	c.paths = _paths([[Vector2(0, 5), Vector2(20, 5)]])
+	c.paths.get_child(0).line.start_width = 1.0
+	var l = main._lock(c)
+	l.set_switches(false, false, false)
+	l.set_path_switches(true, false, 0.0)
+	c.paint_sprite.paint(Vector2(2, 9), 2)
+	t.eq(l.check(c), 0, "beside the path")
+	l.set_path_switches(true, false, 4.0)
+	c.paint_sprite.paint(Vector2(2, 9), 2)
+	t.eq(l.check(c), 1, "too near with a margin")
+
+
+func test_two_paths(t):
+	var paths = _paths([[Vector2(-5, 5), Vector2(15, 5)], [Vector2(-5, 105), Vector2(15, 105)]])
+	var o = OffPaths.new()
+	var second = Transform2D(0, Vector2(0, 100))
+	o.refresh(paths)
+	for on_map in [second, Transform2D(), second, second]:
+		t.eq(o.covers(BOX, on_map), true, "found, whichever came before")
+	t.eq(o.covers(BOX, Transform2D(0, Vector2(0, 50))), false, "between them")
+	paths.get_child(1).visible = false
+	o.refresh(paths)
+	t.eq(o.covers(BOX, second), false, "one hidden")
+	t.eq(o.covers(BOX, Transform2D()), true, "the other still counts")
+
+
 func test_long_line(t):
 	var points = []
 	for i in range(500):  # over several groups of chunks
@@ -128,13 +202,13 @@ func test_strokes(t):
 	var l = main._lock(c)
 	c.paint_sprite.paint(Vector2(2, 5), 2)
 	t.eq(l.check(c), 0, "off at first")
-	l.set_path_switches(true, false)
+	l.set_path_switches(true, false, 0.0)
 	c.paint_sprite.paint(Vector2(2, 5), 2)
 	c.paint_sprite.paint(Vector2(2, 8), 4)
 	c.paint_sprite.paint(Vector2(2, 5), 1)
 	t.eq(l.check(c), 1, "only the tree on the path")
 	l.set_switches(false, false, false)
-	l.set_path_switches(false, true)
+	l.set_path_switches(false, true, 0.0)
 	c.paint_sprite.paint(Vector2(2, 5), 2)
 	c.paint_sprite.paint(Vector2(2, 5), 1)
 	t.eq(l.check(c), 1, "other symbols, with the land switches off")
@@ -148,7 +222,7 @@ func test_turned_and_sized_symbols(t):
 	c.paths.get_child(0).line.start_width = 0.1
 	var l = main._lock(c)
 	l.set_switches(false, false, false)
-	l.set_path_switches(true, false)
+	l.set_path_switches(true, false, 0.0)
 	var texture = main._texture(main._picture())
 	c.paint_sprite.paint(Vector2(-8, 0), 2, texture)
 	t.eq(l.check(c), 1, "reaches the path")
@@ -164,7 +238,7 @@ func test_judged_after_snapping(t):
 	var c = s[0]
 	c.paths = _paths([[Vector2(0, 7), Vector2(20, 7)]])
 	c.paths.get_child(0).line.start_width = 0.5
-	s[1].set_path_switches(false, true)
+	s[1].set_path_switches(false, true, 0.0)
 	c.paint_sprite.paint(Vector2(3, 5.6), 1)
 	t.eq(s[1].check(c), 1, "the middle of its cell is on the path")
 	s[1].snap = false

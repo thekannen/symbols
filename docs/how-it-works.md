@@ -27,6 +27,11 @@ same way. The path is taken as it is drawn, with its curves, wobble and width. A
 symbol covers it when the path crosses the main part of its picture, down to its
 foot; the picture's mostly empty edges may touch it. Hidden paths don't count.
 
+Space beside paths is measured in map pixels from the drawn edge of the path to a
+box around the main part of the picture. The picture's outer edges can reach a
+little into that space, and where a picture doesn't fill the box, the gap looks
+wider.
+
 ## Snapping to the grid
 
 With this switch on, each new symbol is first moved so that the middle of what
@@ -62,7 +67,8 @@ hues. Pictures with custom colors stay as they are.
 ## What was checked, and what wasn't
 
 Checked live with Wonderdraft 1.1.8.2 on macOS and Windows, with simulated mouse
-input. Keeping symbols off water was tried by hand on Windows too.
+input. Keeping symbols off water was tried by hand on Windows too. The space beside
+paths was checked on macOS only.
 
 - Clicks and very quick clicks on land, sea, rivers and lakes; drags and the
   spray brush across a coast.

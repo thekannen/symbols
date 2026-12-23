@@ -31,7 +31,7 @@ and undo skips them.
 
 To change what the mod does, open **Symbols** from the **Mods** menu.
 
-![The Symbols panel as it is at first: nine switches under Keep on land, Keep off paths, Grid and Colors.](docs/images/panel.png)
+![The Symbols panel as it is at first: nine switches under Keep on land, Keep off paths, Grid and Colors, and a slider for the space beside paths.](docs/images/panel.png)
 
 Keep on land:
 
@@ -45,6 +45,8 @@ Keep off paths, both off at first:
 - **Trees and mountains**: any that would cover a road, or anything else drawn
   with the path tool, don't appear.
 - **Other symbols**: the same for these. Leave it off to put towns on roads.
+- **Space beside paths** (0 px). How far the main part of those symbols stays from a
+  path's edge, up to 200 map pixels. Grayed out while both switches are off.
 
 ![The same tree strokes over two roads, twice. On the left, the forest hides most of both roads. On the right, both roads run through clear strips.](docs/images/paths.png)
 
@@ -103,7 +105,7 @@ Help and more detail: [Symbols docs](https://knownframe.com/symbols/docs/).
 
 ## What it touches
 
-No network and no accounts. Cartouche remembers the nine switches in the mod's
+No network and no accounts. Cartouche remembers the nine switches and the slider in the mod's
 own data folder; the mod writes no other files. How it works:
 [docs/how-it-works.md](docs/how-it-works.md).
 

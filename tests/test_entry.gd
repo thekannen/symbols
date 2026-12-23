@@ -16,8 +16,8 @@ class FakeLock:
 	func set_switches(trees_and_mountains, symbols, inland):
 		switches = [trees_and_mountains, symbols, inland]
 
-	func set_path_switches(trees_and_mountains, symbols):
-		paths = [trees_and_mountains, symbols]
+	func set_path_switches(trees_and_mountains, symbols, margin):
+		paths = [trees_and_mountains, symbols, margin]
 
 	func check(canvas):
 		looks += 1
@@ -49,7 +49,7 @@ func test_switches_and_looks(t):
 	var main = Main.new()
 	main._cartouche_init({})
 	t.eq(panel.made, [["land_trees", true], ["land_symbols", false], ["land_inland", true],
-			["path_trees", false], ["path_symbols", false],
+			["path_trees", false], ["path_symbols", false], ["path_margin", 0, 0, 200, 5],
 			["grid_snap", false], ["grid_preview", true],
 			["sea_color", false], ["invert_list", false]],
 			"the switches, their keys and defaults")
@@ -81,9 +81,23 @@ func test_switches_and_looks(t):
 	main._check()
 	t.eq(lock.sea_color, null, "no colour from the sea until asked for")
 	main._sea.pressed = true
+	t.ok(not main._margin.editable, "no use for the space while nothing keeps off paths")
+	t.eq(main._margin_label.text, "Space beside paths: 0 px", "none at first")
+	main._margin.value = 25
 	main._path_symbols.pressed = true
 	main._check()
-	t.eq(lock.paths, [false, true], "and the ones for paths, in order")
+	t.eq(lock.paths, [false, true, 25.0], "and the ones for paths, in order, with their space")
+	t.ok(main._margin.editable, "in use with one of them")
+	t.ok(main._margin.modulate.a == 1 and main._margin_label.modulate.a == 1, "and looks it")
+	main._path_symbols.pressed = false
+	main._check()
+	t.ok(not main._margin.editable, "with neither: not")
+	t.ok(main._margin.modulate.a < 1 and main._margin_label.modulate.a < 1, "grayed out")
+	main._path_trees.pressed = true
+	main._check()
+	t.ok(main._margin.editable, "in use with the other one alone")
+	main._path_trees.pressed = false
+	t.eq(main._margin_label.text, "Space beside paths: 25 px", "in words")
 	t.eq(lock.sea_color, main._water, "the one for the sea's colour")
 	t.eq(lock.shown, false, "and so does the preview switch")
 	main._snap.pressed = false
@@ -92,6 +106,33 @@ func test_switches_and_looks(t):
 	main._check()
 	t.eq(lock.looks, looked, "no map open")
 	t.ok(main._preview.disabled, "the switches follow each other without a map too")
+	t.ok(not main._margin.editable, "the slider too")
+	main._path_trees.pressed = true
+	main._margin.value = 60
+	main._check()
+	t.ok(main._margin.editable and main._margin_label.text == "Space beside paths: 60 px", "both ways")
+	main.free()
+	global.free()
+	cartouche.panel = null
+	panel.free()
+
+
+func test_without_a_slider(t):
+	var root = Engine.get_main_loop().get_root()
+	var cartouche = root.get_node("Cartouche")
+	var panel = cartouche.Panel.new()
+	panel.refuses_sliders = true
+	cartouche.panel = panel
+	var global = FakeGlobal.new()
+	global.name = "global"
+	root.add_child(global)
+	var main = Main.new()
+	main._cartouche_init({})
+	main._lock = FakeLock.new()
+	root.add_child(main)
+	main._path_trees.pressed = true
+	main._check()
+	t.eq(main._lock.paths, [true, false, 0.0], "works on, with no space")
 	main.free()
 	global.free()
 	cartouche.panel = null

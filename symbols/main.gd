@@ -17,6 +17,8 @@ var _symbols = null
 var _inland = null
 var _path_trees = null
 var _path_symbols = null
+var _margin = null
+var _margin_label = null
 var _snap = null
 var _preview = null
 var _sea = null
@@ -35,6 +37,8 @@ func _cartouche_init(info):
 	_header(panel, "Keep off paths")
 	_path_trees = panel.CreateCheckButton("Trees and mountains", "path_trees", false)
 	_path_symbols = panel.CreateCheckButton("Other symbols", "path_symbols", false)
+	_margin_label = panel.CreateLabel("")
+	_margin = panel.CreateSlider("path_margin", 0, 0, 200, 5, false)
 	_gap(panel)
 	_header(panel, "Grid")
 	_snap = panel.CreateCheckButton("Snap to the middle of a square or hex", "grid_snap", false)
@@ -83,15 +87,30 @@ func _check():
 	# Only of use while snapping is on. It keeps its own setting.
 	if _preview != null and _preview.disabled == _on(_snap):
 		_preview.disabled = not _on(_snap)
+	_show_margin()
 	var canvas = get_node("/root/global").get("canvas")  # gd30-ok: Object.get
 	if canvas == null:
 		return
 	_lock.set_switches(_on(_trees), _on(_symbols), _on(_inland))
-	_lock.set_path_switches(_on(_path_trees), _on(_path_symbols))
+	_lock.set_path_switches(_on(_path_trees), _on(_path_symbols), _margin.value if _margin != null else 0.0)
 	_lock.snap = _on(_snap)
 	_lock.sea_color = _water if _on(_sea) else null
 	_lock.check(canvas)
 	_lock.preview(canvas, _on(_preview))
+
+
+# The slider shows no number of its own. Of use only with a switch above it on.
+func _show_margin():
+	if _margin == null or _margin_label == null:
+		return
+	var text = "Space beside paths: %d px" % _margin.value
+	if _margin_label.text != text:
+		_margin_label.text = text
+	var used = _on(_path_trees) or _on(_path_symbols)
+	if _margin.editable != used:
+		_margin.editable = used
+		_margin.modulate.a = 1.0 if used else 0.4
+		_margin_label.modulate.a = 1.0 if used else 0.4
 
 
 # Wonderdraft's own panel of the symbol, tree and mountain brushes.

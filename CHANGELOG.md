@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1 - 2026-12-22
+
+### Added
+
+- A slider, at 0 at first, that sets how much space symbols leave beside roads and
+  other paths.
+
+### Changed
+
+- A symbol whose corner only comes near a wide path is no longer taken back.
+
 ## 0.2.0 - 2026-12-22
 
 ### Added

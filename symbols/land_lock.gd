@@ -59,8 +59,10 @@ func set_switches(trees_and_mountains, symbols, inland):
 	inland_water = inland
 
 
-func set_path_switches(trees_and_mountains, symbols):
+# `margin`: how far from a path they must stay, in map pixels.
+func set_path_switches(trees_and_mountains, symbols, margin):
 	path_types = _types(trees_and_mountains, symbols)
+	_off_paths.margin = margin
 
 
 func _types(trees_and_mountains, symbols):

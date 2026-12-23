@@ -5,6 +5,9 @@ extends Reference
 const CHUNK = 16  # so many pieces of a line are ruled out together
 const GROUP = 12  # and so many chunks
 
+# How much more than the path itself must stay clear on each side, in map pixels.
+var margin = 0.0
+
 var _paths = []  # what refresh() found
 var _known = {}  # path's instance id: its entry in _paths
 
@@ -51,26 +54,44 @@ func _measure(entry):
 func covers(area, on_map):
 	var box = on_map.xform(area)
 	var to_area = on_map.affine_inverse()
+	var size = on_map.get_scale().x
 	for entry in _paths:
-		var near = Rect2(box.position - entry.at, box.size).grow(entry.half)
+		var reach = entry.half + margin
+		var near = Rect2(box.position - entry.at, box.size).grow(reach)
 		if not near.intersects(entry.bounds.grow(1)):
 			continue
-		var wide = area.grow(entry.half / on_map.get_scale().x)
 		for g in range(entry.groups.size()):
-			if near.intersects(entry.groups[g].grow(1)) and _in_group(entry, g, near, wide, to_area):
+			if near.intersects(entry.groups[g].grow(1)) and _in_group(entry, g, near, area, reach / size, to_area):
 				return true
 	return false
 
 
-func _in_group(entry, g, near, wide, to_area):
+func _in_group(entry, g, near, area, reach, to_area):
+	var wide = area.grow(reach)
 	for c in range(g * GROUP, min((g + 1) * GROUP, entry.chunks.size())):
 		if not near.intersects(entry.chunks[c].grow(1)):
 			continue
 		var first = c * CHUNK
 		for i in range(first, min(first + CHUNK, entry.points.size() - 1)):
-			if _crosses(wide, to_area.xform(entry.points[i] + entry.at),
-					to_area.xform(entry.points[i + 1] + entry.at)):
+			var a = to_area.xform(entry.points[i] + entry.at)
+			var b = to_area.xform(entry.points[i + 1] + entry.at)
+			if _crosses(wide, a, b) and _within(area, a, b, reach):
 				return true
+	return false
+
+
+# Whether the piece from a to b comes within `reach` of the box. Past a corner the
+# grown box alone would reach further than beside an edge.
+func _within(box, a, b, reach):
+	if _crosses(box, a, b):
+		return true
+	for p in [a, b]:
+		var nearest = Vector2(clamp(p.x, box.position.x, box.end.x), clamp(p.y, box.position.y, box.end.y))
+		if p.distance_to(nearest) <= reach:
+			return true
+	for corner in [box.position, box.end, Vector2(box.position.x, box.end.y), Vector2(box.end.x, box.position.y)]:
+		if corner.distance_to(Geometry.get_closest_point_to_segment_2d(corner, a, b)) <= reach:
+			return true
 	return false
 
 

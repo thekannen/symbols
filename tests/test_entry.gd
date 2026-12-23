@@ -8,12 +8,22 @@ class FakeLock:
 	extends Reference
 	var looks = 0
 	var switches = null
+	var snap = null
+	var sea_color = null
+	var paths = null
+	var shown = null
 
 	func set_switches(trees_and_mountains, symbols, inland):
 		switches = [trees_and_mountains, symbols, inland]
 
+	func set_path_switches(trees_and_mountains, symbols):
+		paths = [trees_and_mountains, symbols]
+
 	func check(canvas):
 		looks += 1
+
+	func preview(canvas, on):
+		shown = on
 
 
 class FakeGlobal:
@@ -38,9 +48,13 @@ func test_switches_and_looks(t):
 	root.add_child(global)
 	var main = Main.new()
 	main._cartouche_init({})
-	t.eq(panel.made, [["land_trees", true], ["land_symbols", false], ["land_inland", true]],
+	t.eq(panel.made, [["land_trees", true], ["land_symbols", false], ["land_inland", true],
+			["path_trees", false], ["path_symbols", false],
+			["grid_snap", false], ["grid_preview", true],
+			["sea_color", false], ["invert_list", false]],
 			"the switches, their keys and defaults")
 	var lock = FakeLock.new()
+	var looked = 0
 	main._lock = lock
 	root.add_child(main)
 	t.ok(main.is_processing() and main.is_processing_input(), "started")
@@ -51,13 +65,33 @@ func test_switches_and_looks(t):
 	main._input(_button(BUTTON_LEFT, false))
 	t.eq(lock.looks, 1, "one at the release, at once: before the brush's undo step")
 	t.eq(lock.switches, [true, false, true], "with the switches in order")
+	t.eq(lock.shown, true, "the preview snaps when snapping does")
+	t.eq(lock.snap, false, "snapping is off until asked for")
 	main._process(0.0)
 	t.eq(lock.looks, 1, "the one of the frame waits until the brush is done")
 	main._check()
 	t.eq(lock.looks, 2, "then it looks")
+	t.ok(main._preview.disabled, "no use for the preview switch while snapping is off")
+	t.ok(main._preview.pressed, "it keeps its setting")
+	main._snap.pressed = true
+	main._check()
+	t.ok(not main._preview.disabled, "in use with snapping")
+	t.eq(lock.snap, true, "the snap switch reaches the lock")
+	main._preview.pressed = false
+	main._check()
+	t.eq(lock.sea_color, null, "no colour from the sea until asked for")
+	main._sea.pressed = true
+	main._path_symbols.pressed = true
+	main._check()
+	t.eq(lock.paths, [false, true], "and the ones for paths, in order")
+	t.eq(lock.sea_color, main._water, "the one for the sea's colour")
+	t.eq(lock.shown, false, "and so does the preview switch")
+	main._snap.pressed = false
+	looked = lock.looks
 	global.canvas = null
 	main._check()
-	t.eq(lock.looks, 2, "no map open")
+	t.eq(lock.looks, looked, "no map open")
+	t.ok(main._preview.disabled, "the switches follow each other without a map too")
 	main.free()
 	global.free()
 	cartouche.panel = null

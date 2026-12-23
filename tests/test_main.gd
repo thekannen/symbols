@@ -11,14 +11,25 @@ class FakeNode:
 	extends Node2D
 	var layer
 	var sprite = Sprite.new()
+	var sample = null
+	var grid_buckets = []
 
 	func _init():
 		add_child(sprite)
+
+	var told = 0
+
+	func set_sample(value):
+		sample = value
+		told += 1
 
 
 class FakeEntry:
 	extends Reference
 	var id
+	var position
+	var sample
+	var grid_buckets
 
 
 class FakeLand:
@@ -32,6 +43,7 @@ class FakeBrush:
 	var serialization_list = []
 	var sprite_lookup = {}
 	var sprite_id = 0
+	var cursor = null
 
 	func paint(pos, layer, texture = null):
 		var node = FakeNode.new()
@@ -41,9 +53,17 @@ class FakeBrush:
 		sprite_lookup[sprite_id] = node
 		var entry = FakeEntry.new()
 		entry.id = sprite_id
+		entry.position = pos
 		serialization_list.append(entry)
 		sprite_id += 1
 		return node
+
+	func set_sprite_position(id, pos):
+		sprite_lookup[id].position = pos
+		sprite_lookup[id].grid_buckets = [pos]
+
+	func sample(pos):
+		return Color(0, 0, 1)
 
 	func delete_sprite(id):
 		sprite_lookup[id].free()
@@ -61,15 +81,16 @@ class FakeHistory:
 	var undone_count = 0
 	var max_undos = 20
 
+	# Keeps the newest steps, without the undone ones.
 	func add(record):
-		if max_undos == 0:
-			return
-		if records.size() == max_undos:
-			records.pop_front()
-		for i in range(undone_count):
-			records.pop_back()
+		var kept = []
+		for i in range(records.size() - undone_count):
+			kept.append(records[i])
+		kept.append(record)
+		while kept.size() > max_undos:
+			kept.remove(0)
+		records = kept
 		undone_count = 0
-		records.append(record)
 
 
 class FakeCanvas:
@@ -77,6 +98,8 @@ class FakeCanvas:
 	var paint_sprite = FakeBrush.new()
 	var history = FakeHistory.new()
 	var landmass = FakeLand.new()
+	var grid_tool = null
+	var paths = null
 	var current_tool = null
 
 	# The brush's own work when the button comes up. The mod has its look just

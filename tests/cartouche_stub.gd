@@ -7,7 +7,14 @@ class Panel:
 	var made = []
 
 	func CreateLabel(text):
-		pass
+		var label = Label.new()
+		add_child(label)
+		return label
+
+	func CreateSeparator():
+		var line = HSeparator.new()
+		add_child(line)
+		return line
 
 	func CreateCheckButton(text, key, on):
 		var button = CheckButton.new()

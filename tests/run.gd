@@ -5,6 +5,9 @@ extends SceneTree
 const TEST_FILES = [
 	"res://tests/test_main.gd",
 	"res://tests/test_entry.gd",
+	"res://tests/test_grid.gd",
+	"res://tests/test_paths.gd",
+	"res://tests/test_colors.gd",
 ]
 
 

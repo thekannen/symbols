@@ -20,20 +20,62 @@ later, or running the map generator, is not affected.
 Symbols that weren't painted with the brush, such as ones another mod adds, are
 not affected either.
 
+## Keeping off paths
+
+With these switches on, a new symbol that would cover a path is taken back in the
+same way. The path is taken as it is drawn, with its curves, wobble and width. A
+symbol covers it when the path crosses the main part of its picture, down to its
+foot; the picture's mostly empty edges may touch it. Hidden paths don't count.
+
+## Snapping to the grid
+
+With this switch on, each new symbol is first moved so that the middle of what
+shows of it is in the middle of its grid cell. The cell is the one the symbol was
+painted in, and follows the grid's shape, size and offset. Then the checks
+above look at it in its new place. If the same stroke already filled the cell,
+the symbol is taken back. The undo step gets the new place too, and a symbol
+tinted by the ground takes the colour there.
+
+The preview under the pointer is only shown in its cell; painting still goes by
+the mouse. With its switch off, the preview follows the mouse as usual.
+
+Nothing moves on a map without a grid, or with the grid hidden, or in a cell whose
+middle is off the map, and changing the grid later moves nothing.
+
+## Colors
+
+Symbols on the sea: the mod keeps a small picture of the map's water as it is
+drawn, with its texture, its sliders and what was painted on it, and makes a new
+one when the water changed. A symbol that takes its color from the ground, and
+whose foot is on the sea, gets the color there instead, evened out over a small
+area. The undo step gets it too, and the map stores it like any other tint. The
+paper effect isn't counted: it is drawn over symbols as well. Rivers and lakes
+are part of the land and keep the ground's color. Symbols that are kept on land
+never get this far.
+
+Custom colors in the tree and mountain panels are Wonderdraft's own three, shown
+in a second place.
+
+Inverting the symbol list swaps light and dark in its pictures and keeps their
+hues. Pictures with custom colors stay as they are.
+
 ## What was checked, and what wasn't
 
 Checked live with Wonderdraft 1.1.8.2 on macOS and Windows, with simulated mouse
-input, and on Windows by hand too:
+input. Keeping symbols off water was tried by hand on Windows too.
 
 - Clicks and very quick clicks on land, sea, rivers and lakes; drags and the
   spray brush across a coast.
 - Undo and redo of strokes that were partly or wholly taken back.
 - A map from the generator, and a stroke cut short by changing tool: nothing
   that was already there is removed.
-- Maps up to 8192 x 4608, a second map in one session, and saving and reopening.
+- Maps up to 8192 x 4608, a second map in one session, saving and reopening, and
+  on macOS reloading Wonderdraft's assets.
 - The largest spray: 2 to 4 ms more per frame on the large map.
+- Snapping on square and hex grids, also after the map was enlarged, scaled and
+  cropped; keeping off paths; the colors from the sea.
 
 Untested:
 
 - Linux.
-- Custom asset packs.
+- Custom asset packs, with custom-colored trees or mountains too.

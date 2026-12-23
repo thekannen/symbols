@@ -31,6 +31,8 @@ and undo skips them.
 
 To change what the mod does, open **Symbols** from the **Mods** menu.
 
+![The Symbols panel as it is at first: nine switches under Keep on land, Keep off paths, Grid and Colors.](docs/images/panel.png)
+
 Keep on land:
 
 - **Trees and mountains** (on).
@@ -44,6 +46,10 @@ Keep off paths, both off at first:
   with the path tool, don't appear.
 - **Other symbols**: the same for these. Leave it off to put towns on roads.
 
+![The same tree strokes over two roads, twice. On the left, the forest hides most of both roads. On the right, both roads run through clear strips.](docs/images/paths.png)
+
+The same brush strokes with **Trees and mountains** off (left) and on (right).
+
 Grid:
 
 - **Snap to the middle of a square or hex** (off). Works with all three brushes
@@ -52,6 +58,10 @@ Grid:
 - **Snap the preview too** (on). While snapping is on, the picture under the
   pointer shows where a click would put it. Turn it off to have it follow the
   mouse. Grayed out while snapping is off.
+
+![The same clicks on a hex map, twice. On the left, trees, mountains and castles stand across the lines. On the right, each stands in the middle of its hex.](docs/images/grid.png)
+
+The same clicks with snapping off (left) and on (right).
 
 Colors:
 
@@ -62,6 +72,10 @@ Colors:
   sea.
 - **Invert the pictures in the symbol list** (off). Makes black symbols easy to see
   on the dark panel. White ones turn black. Your map doesn't change.
+
+![Part of the list of trees, twice. On the left, black trees are hard to see on the dark panel. On the right, they are white.](docs/images/symbol-list.png)
+
+The symbol list as it is (left) and inverted (right).
 
 If your asset packs have trees or mountains with custom colors, the panels of
 those brushes now show the three **Custom Colors** too, so you no longer have to
